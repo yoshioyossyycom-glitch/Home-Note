@@ -180,7 +180,8 @@ const store={save(d){try{return cloud.sync(d)}catch(e){return false}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
-const COLORS=[['#1f7a68','グリーン'],['#2f5f9e','ブルー'],['#b5532f','オレンジ'],['#7a4b8f','パープル'],['#a8423f','レッド'],['#8a6d1f','キャメル'],['#3d6b4a','モス'],['#4a5568','グレー']];
+const COLORS=[['#1f7a68','グリーン'],['#2f5f9e','ブルー'],['#b5532f','オレンジ'],['#7a4b8f','パープル'],['#a8423f','レッド'],['#8a6d1f','キャメル'],['#3d6b4a','モス'],['#4a5568','グレー'],
+['#1b7f8c','ティール'],['#2a9d8f','ターコイズ'],['#3f4a9e','インディゴ'],['#2b6cb0','スカイブルー'],['#7d6bb3','ラベンダー'],['#c2547a','ピンク'],['#8c2f4b','ワイン'],['#d0664f','コーラル'],['#c47a1c','アンバー'],['#b08a14','マスタード'],['#6b7a2a','オリーブ'],['#4f8a3a','リーフ'],['#7a5230','ブラウン'],['#5a6b7a','スレート'],['#34393f','チャコール'],['#2f4a6b','ネイビー']];
 
 const DEFAULT_LABELS=()=>[{id:'important',name:'重要',color:'#a8423f',active:true},{id:'improve',name:'改善依頼',color:'#2f5f9e',active:true}];
 function seed(){
@@ -236,10 +237,10 @@ function matches(p){
   return ui.q.normalize('NFKC').toLowerCase().split(/\s+/).every(w=>hay.includes(w));
 }
 
-function card(p,scope){
+function card(p,scope,noDate){
   const label=scope&&p.homeId?(p.residentId?nameOf(db.residents,p.residentId)+' 様':'ホーム全体'):'';
   return `<article class="card${p.homeId?'':' notice'}" data-pid="${p.id}">
-  <div class="meta">${p.refId?`<span class="tag tag3">リプライ</span><span class="scope who">記入者：${esc(sname(p.authorId))}</span>`:''}${(p.labels||[]).map(id=>{const l=by(db.labels,id);return l?`<span class="lb" style="--lc:${esc(l.color)}">${esc(l.name)}</span>`:''}).join('')}${label?`<span class="scope">${esc(label)}</span>`:''}${!p.refId&&p.authorId?`<span class="scope who">記入者：${esc(sname(p.authorId))}</span>`:''}<span>${esc(p.date)} ${esc(p.time)}${p.edited?'(修正済)':''}</span></div>
+  <div class="meta">${p.refId?`<span class="tag tag3">リプライ</span><span class="scope who">記入者：${esc(sname(p.authorId))}</span>`:''}${(p.labels||[]).map(id=>{const l=by(db.labels,id);return l?`<span class="lb" style="--lc:${esc(l.color)}">${esc(l.name)}</span>`:''}).join('')}${label?`<span class="scope">${esc(label)}</span>`:''}${!p.refId&&p.authorId?`<span class="scope who">記入者：${esc(sname(p.authorId))}</span>`:''}<span>${noDate?'':esc(p.date)+' '}${esc(p.time)}${p.edited?'(修正済)':''}</span></div>
   ${p.refId?(()=>{const r=by(db.posts,p.refId);return r?`<button class="quote" data-action="jump" data-id="${r.id}"><span class="lk">↩ 元の申し送り(${esc(r.date)}):${esc(short(r.text))}</span></button>`:'<div class="quote">↩ 元の申し送り:(削除されました)</div>'})():''}
   <div class="body">${esc(p.text)}</div>
   <div class="thumbs">${p.photos.map((src,i)=>`<img src="${esc(src)}" alt="添付写真${i+1}" data-action="photo" data-id="${p.id}" data-i="${i}">`).join('')}</div>
@@ -292,7 +293,7 @@ function searchResults(){
 function datedList(list){
   if(!list.length)return '<p class="empty">このページに記録はありません</p>';
   let html='',last='';
-  list.forEach(p=>{if(p.date!==last){html+=`<h3 class="dt">${dayLabel(p.date)}</h3>`;last=p.date}html+=card(p)});
+  list.forEach(p=>{if(p.date!==last){html+=`<h3 class="dt">${dayLabel(p.date)}</h3>`;last=p.date}html+=card(p,undefined,true)});
   return html;
 }
 function bookBody(){
@@ -312,7 +313,7 @@ function bookBody(){
   const list=all.filter(p=>ui.sec==='common'?!p.residentId:p.residentId===ui.sec).sort(newest);
   if(!list.length)return '<p class="empty">このページに申し送りはありません</p>';
   let html='',last='';
-  list.forEach(p=>{if(p.date!==last){html+=`<h3 class="dt">${dayLabel(p.date)}</h3>`;last=p.date}html+=card(p)});
+  list.forEach(p=>{if(p.date!==last){html+=`<h3 class="dt">${dayLabel(p.date)}</h3>`;last=p.date}html+=card(p,undefined,true)});
   return html;
 }
 const resultsHtml=()=>ui.book?bookBody():topBody();
