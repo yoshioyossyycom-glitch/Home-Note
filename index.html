@@ -348,7 +348,7 @@ function neighbor(kind,id,dir){
   return j>=0&&j<L.length?j:-1;
 }
 function adminView(){
-  if(!ui.admin)return `<div class="card"><label for="pin">管理者PIN(初期値 0000)</label><input id="pin" type="password" inputmode="numeric"><div class="row"><button class="primary" data-action="login">管理画面を開く</button></div></div>`;
+  if(!ui.admin)return `<div class="card"><label for="pin">管理者PIN</label><input id="pin" type="password" inputmode="numeric"><div class="row"><button class="primary" data-action="login">管理画面を開く</button></div></div>`;
   const section=(title,kind,list,sub,hint)=>{
     const open=ui.adm[kind];
     return `<h2 class="fold"><button class="foldb" data-action="fold" data-kind="${kind}" aria-expanded="${open}">${title}<span class="cnt">${list.length}</span><span class="arw">${open?'△':'▽'}</span></button></h2>`
@@ -363,7 +363,7 @@ function adminView(){
     +section('職員','staff',db.staff,s=>(SHOW_STAFF&&s.role==='exec'?'【役員】':'')+(s.homeIds.map(i=>nameOf(db.homes,i)).join('、')||'担当ホームなし'),'↑↓で職員の並び順を変更できます(記入者の選択肢の順に反映)。')
     +section('利用者','residents',db.residents,r=>nameOf(db.homes,r.homeId),'↑↓で同じホーム内の表示順を変更できます(ノートの目次に反映)。色は所属ホームの表紙の色です。')
     +`<p class="note" style="margin-top:10px">管理画面にログインした状態で、トップ画面から「会社からのお知らせ」を投稿できます。</p>
-    <h2>その他</h2><button data-action="editLabels">ラベル編集</button> <button data-action="pinChange">管理者PIN変更</button> <button data-action="pinChange" data-k="notice">お知らせ用パスワード変更</button> <button data-action="logout">管理画面を閉じる</button> <button data-action="signOut">ログアウト</button>`;
+    <h2>その他</h2><button data-action="editLabels">ラベル編集</button> <button data-action="pinChange">管理者PIN変更</button> <button data-action="pinChange" data-k="notice">お知らせ用パスワード変更</button> <button data-action="logout">管理画面を閉じる</button> <button data-action="signOut">ログアウト</button> <button data-action="pwChange">ログインパスワード変更</button>`;
 }
 
 function render(){
@@ -648,6 +648,10 @@ const FIREBASE_CONFIG={
 };
 /* ▲▲ ここまで ▲▲ */
 const FB_VER='10.14.1';
+/* 共通ログイン用アカウント(Firebase Authentication に登録したメールアドレス)。画面ではパスワードだけ入力します */
+const LOGIN_EMAIL='staff@transfer-note.com';
+const IDLE_MS=10*60*1000; /* 無操作でログアウトするまでの時間 */
+const ACT_KEY='moushiokuri_fb_act';
 function makeFirebaseBackend(){
   let A,Au,F,app,auth,fs;
   return {
@@ -660,6 +664,7 @@ function makeFirebaseBackend(){
     onAuth(cb){Au.onAuthStateChanged(auth,u=>cb(u?{email:u.email}:null))},
     login(email,pw){return Au.signInWithEmailAndPassword(auth,email,pw)},
     logout(){return Au.signOut(auth)},
+    async changePassword(cur,nw){const u=auth.currentUser;await Au.reauthenticateWithCredential(u,Au.EmailAuthProvider.credential(u.email,cur));await Au.updatePassword(u,nw)},
     listen(h){
       const un=[];
       const err=e=>h.error&&h.error(e);
@@ -697,26 +702,53 @@ const cloud={
       }
       await this.be.init();
     }catch(e){g.innerHTML='<div class="gbox"><h2>接続できませんでした</h2><p>インターネット接続を確認して、ページを開き直してください。</p></div>';return}
-    this.be.onAuth(u=>{this.user=u;u?this.listen():this.showLogin()});
+    this.be.onAuth(u=>{
+      this.user=u;
+      if(u){if(this.stale()){this.idleOut();return}this.touch(true);this.listen()}
+      else this.showLogin(this.msgOnce);
+      this.msgOnce='';
+    });
+    ['click','keydown','touchstart','scroll','input'].forEach(ev=>document.addEventListener(ev,()=>this.touch(),{passive:true,capture:true}));
+    setInterval(()=>this.idleCheck(),15000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.idleCheck()});
+  },
+  last(){try{return +localStorage.getItem(ACT_KEY)||0}catch(e){return 0}},
+  touch(force){const n=Date.now();if(force||n-(this._t||0)>5000){this._t=n;try{localStorage.setItem(ACT_KEY,String(n))}catch(e){}}},
+  stale(){const l=this.last();return !!l&&Date.now()-l>IDLE_MS},
+  idleCheck(){if(this.user&&this.stale())this.idleOut()},
+  idleOut(){
+    this.msgOnce='しばらく操作がなかったため、ログアウトしました';
+    Object.assign(ui,{admin:false,nAuth:false,tab:'list',book:null,sec:null,q:'',from:'',to:'',fLabels:[]});
+    close();db=emptyDb();$('#main').innerHTML='';
+    this.be.logout().catch(()=>{});
   },
   showLogin(msg){
     if(this.unsub){this.unsub();this.unsub=null}
-    this.ready=false;
+    this.ready=false;this.got={};
     $('#gate').hidden=false;
-    $('#gate').innerHTML=`<div class="gbox"><h2>申し送りノート</h2><p>ログインしてください</p>
-    <input id="gEmail" type="email" inputmode="email" autocomplete="username" placeholder="メールアドレス">
+    $('#gate').innerHTML=`<div class="gbox"><h2>申し送りノート</h2><p>パスワードを入力してください</p>
     <input id="gPass" type="password" autocomplete="current-password" placeholder="パスワード">
     <div class="err" id="gErr">${esc(msg||'')}</div>
     <button class="primary" data-action="gateLogin">ログイン</button></div>`;
   },
   async login(){
-    const e=$('#gEmail').value.trim(),p=$('#gPass').value;
-    if(!e||!p){$('#gErr').textContent='メールアドレスとパスワードを入力してください';return}
+    const p=$('#gPass').value;
+    if(!p){$('#gErr').textContent='パスワードを入力してください';return}
     $('#gErr').textContent='ログイン中…';
-    try{await this.be.login(e,p)}catch(x){
+    this.touch(true);
+    try{await this.be.login(LOGIN_EMAIL,p)}catch(x){
       const c=x&&x.code||'';
-      $('#gErr').textContent=/network/.test(c)?'通信できません。接続を確認してください':/too-many/.test(c)?'試行回数が多すぎます。しばらくしてからお試しください':'メールアドレスまたはパスワードが違います';
+      $('#gErr').textContent=/network/.test(c)?'通信できません。接続を確認してください':/too-many/.test(c)?'試行回数が多すぎます。しばらくしてからお試しください':'パスワードが違います';
     }
+  },
+  async changePw(){
+    const cur=$('#pwCur').value,nw=$('#pwNew').value,nw2=$('#pwNew2').value,msg=$('#msg');
+    if(!cur||!nw){msg.textContent='入力してください';return}
+    if(nw.length<6){msg.textContent='新しいパスワードは6文字以上にしてください';return}
+    if(nw!==nw2){msg.textContent='新しいパスワード(確認)が一致しません';return}
+    msg.textContent='変更中…';
+    try{await this.be.changePassword(cur,nw);close();alertBox('パスワードを変更しました。他の端末では、次回ログイン時から新しいパスワードになります。')}
+    catch(x){const c=x&&x.code||'';msg.textContent=/invalid-credential|wrong-password/.test(c)?'現在のパスワードが違います':/weak/.test(c)?'パスワードが簡単すぎます':'変更できませんでした。通信を確認してください'}
   },
   signOut(){this.be.logout().then(()=>location.reload())},
   listen(){
@@ -801,6 +833,8 @@ const isBusyUi=()=>{const a=document.activeElement;return !!$('#modal').innerHTM
 document.addEventListener('focusout',()=>setTimeout(()=>{if(needRender&&!isBusyUi()){needRender=false;render()}},50));
 Object.assign(actions,{
   gateLogin:()=>cloud.login(),
+  pwChange:()=>open('<b>ログインパスワード変更</b><label for="pwCur">現在のパスワード</label><input id="pwCur" type="password" autocomplete="current-password"><label for="pwNew">新しいパスワード(6文字以上)</label><input id="pwNew" type="password" autocomplete="new-password"><label for="pwNew2">新しいパスワード(確認)</label><input id="pwNew2" type="password" autocomplete="new-password"><p class="note" id="msg"></p><div class="row"><button data-action="close">キャンセル</button><button class="primary" data-action="savePw">変更</button></div>'),
+  savePw:()=>cloud.changePw(),
   signOut2:()=>cloud.signOut(),
   fbImport:()=>cloud.importLocal(),
   fbEmpty:()=>cloud.startEmpty()
