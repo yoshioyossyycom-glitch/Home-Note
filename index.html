@@ -153,21 +153,30 @@ button.mv{padding:8px 11px}button:disabled{opacity:.35;cursor:default}
 .page .dt{display:inline-block;margin:14px 0 2px;padding:1px 10px;background:var(--c);color:#fff;border-radius:99px;font-size:12px}
 .page input{background:#fffdf6}
 .page .more{margin-top:6px}
+#gate{position:fixed;inset:0;z-index:50;background:var(--paper,#fffdf6);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate .gbox{width:100%;max-width:360px;text-align:center}
+#gate h2{margin:0 0 6px;font-size:20px}
+#gate p{color:#666;font-size:13.5px;line-height:1.6}
+#gate input{width:100%;margin:6px 0 10px;font-size:16px}
+#gate .err{color:#a8423f;font-size:13.5px;min-height:20px;margin:4px 0}
+#gate button.primary{width:100%;padding:13px;font-size:16px}
+#gate[hidden],#offbar[hidden]{display:none!important}
+#offbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#a8423f;color:#fff;text-align:center;font-size:13px;padding:7px 10px}
 </style>
 </head>
 <body>
 <header id="hd"><h1><span class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAYFBMVEX///////7//v7+///+/v79/v//9/D914/9xlb9xlX9xlT9xE/y+/3n9/v71M6p5PB61uhUyeE5wdw1wNs0v9szv9syv9v3pZn1k4P1koP1koL1koH1j3/1jXwxvdoqvNleXcNtAAAD6ElEQVR42u1YC4+zKhBVtGKtFR+g1gf+/3/5DaIt1hd0S25y09lk3U3sOXPOMDDUcf6XgSBcm/gvGksMgYiZxf2+P0lV13VVJUkQoFnL9/BdJ6m7tu26vmsly7dJ/KqvHw/Q0DTA0k9SvmYYAgHNHMBStyClUaT8dYW5CAQ0SoxahGFvUj4WEFTdgmCW0oCUmeUPVYES92v8l5T2TYp5r/jVHsEs5bGS4iCjEreP5iTeqmIkwU0OBayrInsF/a3EeyEXWA+GVYGeTaNDjVmIXunqicAd44ig6mtjgq6vR4+eyLschg694INxgQPAuA0Lsr1mT8wEKPAAGCQYhxAYC0HulgDfyCGAh5UajPm6ToDDG0Q0/hIU7maJO7PsK/ADCSw3CW9ROMf1dsXBlgZ9hx4S3p26GOHoBrjPCOHfFYNBiWETl9lPixNhSP+qRhjeVhrAoc7MnKm5YIOM3vAFxQ2/1wHplVhm/9rioL7hbYUvGJIFAThUazg0widI2UFdB2/hA8GyDFoOLb0/FLAh4azED5n92/4PiUXXHQKMDBx6rM05dGjtUXKIvwMvGHYJIoXAPW6CuhHw/hY8NJkOAToSAPDNdvb6BAdNILNHu0e7lkX7JQbvmyN4zSLvNQFk3x7Cjx8No71lelJi6b1/PPccNFqUKALqT7KfQmOrQKuTAOaR9jR73c1u7ZDMPtAbCrerIDYKpQnaN/hOz5x55D87cBZNIM0JjO4ACE585cgM4cjEahcrTQDZ99rmqMc5zBTX+dCHE3l5YD5L/Mre/OqLw3FkERHiZDEYzSUWQ7mEdz+4ucyDF8Y4WAxeUOKmVeA93/f048XwnB0nPiVEieXKAXhTc1QKd3v4HR2S8I7vXO5GoTJM4/t6pK772XvfuaeZUaR3nVtNNa17wM8GfhJlOf8hfg1pvNCw8+XKNCl4TjoU9DgKPnDxBHgmngM5J5hv7p4TZ0PBDoPyLM2BgeckpSVjxZBeThnmPcETDhUn+DlxCAcdqROnA2VUh+C14k4JRMLePedlDsUl8PK3CQDPu9wzzoHAAyXWCEDBxQpBMWSxAxYVnDhiyX1fQZmTOBWrKCMkt6CAMZ5nZTk+Cy49+zIBLYdpwTJqhYDRgspyUGaHgHEuH6UdAujlTJhTZHlphQB6GZYp/Mh3LSgYsjvhw0hD7RSZE49kaZyOr1ohgGaOxc5uaZkCKAFEUjJby1ScCfc0L631ATDQfODUmgJAZSWlzCIBY1Q5IKwQsB/Bj+BH8CP4EfyHBLExQWFCAC+SgRZGweCi4Bt8LQAemUUJ92SjuBPDiD/9asPWR7yLYXyQ0i+W8Q9DgWVNW2C6AwAAAABJRU5ErkJggg==" alt=""></span>申し送りノート</h1><select id="me" aria-label="操作中の職員" hidden></select><button id="adm" class="hbtn" data-action="toggleAdmin"></button></header>
 <main id="main"></main>
+<div id="gate"><div class="gbox"><p>読み込み中…</p></div></div>
+<div id="offbar" hidden>オフラインです。接続が戻ると自動で保存・同期されます</div>
 
 <div id="modal"></div>
 <script>
 'use strict';
 /* ===== データ層:本番はこの store を Firebase 等に差し替える ===== */
 const KEY='moushiokuri_v2';
-const store={
-  load(k){try{return JSON.parse(localStorage.getItem(k||KEY))}catch(e){return null}},
-  save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){return false}}
-};
+const localLoad=k=>{try{return JSON.parse(localStorage.getItem(k||KEY))}catch(e){return null}};
+const store={save(d){try{return cloud.sync(d)}catch(e){return false}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
@@ -185,19 +194,17 @@ function seed(){
     p('s2','h1','r1','【サンプル】夕食後の服薬確認済み。明日は通院の予定です。',true),
     p('s3','h2','r3','【サンプル】入浴は問題なく実施できました。',false)]};
 }
-let db=store.load();
-if(!db){ /* 旧版(v1)のデータがあれば引き継ぐ。最初の職員を役員にする */
-  db=store.load('moushiokuri_v1');
-  if(db){db.staff.forEach((s,i)=>{s.role=i===0?'exec':'staff'});db.homes.forEach((h,i)=>{h.color=COLORS[i%COLORS.length][0]})}
-}
-db=db||seed();
-/* 旧データの移行:重要/改善依頼のフラグ → ラベル */
-if(!db.labels)db.labels=DEFAULT_LABELS();
-db.posts.forEach(p=>{if(!p.labels){p.labels=[...(p.important?['important']:[]),...(p.improve?['improve']:[])]}delete p.important;delete p.improve});
+const emptyDb=()=>({homes:[],residents:[],staff:[],labels:DEFAULT_LABELS(),pin:'0000',noticePin:'1234',posts:[]});
+const migrateDb=d=>{
+  if(!d.labels)d.labels=DEFAULT_LABELS();
+  d.posts.forEach(p=>{if(!p.labels){p.labels=[...(p.important?['important']:[]),...(p.improve?['improve']:[])]}delete p.important;delete p.improve;if(!p.photos)p.photos=[]});
+  return d;
+};
+let db=emptyDb();
 const SHOW_FOLLOWUP=false; /* リプライ(続報)ボタンは一旦オフ。既存のリプライ記録の表示は残す */
 const SHOW_STAFF=false; /* 職員表示・既読確認は一旦オフ(データ構造は残してある) */
-const ui={tab:'list',me:db.staff[0].id,q:'',from:'',to:'',admin:false,book:null,sec:null,allN:false,fOpen:false,anim:null,nAuth:false,fLabels:[],adm:{homes:false,staff:false,residents:false}};
-try{const m=localStorage.getItem(KEY+'_me');if(db.staff.some(s=>s.id===m&&s.active))ui.me=m}catch(e){}
+const ui={tab:'list',me:'',q:'',from:'',to:'',admin:false,book:null,sec:null,allN:false,fOpen:false,anim:null,nAuth:false,fLabels:[],adm:{homes:false,staff:false,residents:false}};
+
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -356,7 +363,7 @@ function adminView(){
     +section('職員','staff',db.staff,s=>(SHOW_STAFF&&s.role==='exec'?'【役員】':'')+(s.homeIds.map(i=>nameOf(db.homes,i)).join('、')||'担当ホームなし'),'↑↓で職員の並び順を変更できます(記入者の選択肢の順に反映)。')
     +section('利用者','residents',db.residents,r=>nameOf(db.homes,r.homeId),'↑↓で同じホーム内の表示順を変更できます(ノートの目次に反映)。色は所属ホームの表紙の色です。')
     +`<p class="note" style="margin-top:10px">管理画面にログインした状態で、トップ画面から「会社からのお知らせ」を投稿できます。</p>
-    <h2>その他</h2><button data-action="editLabels">ラベル編集</button> <button data-action="pinChange">管理者PIN変更</button> <button data-action="pinChange" data-k="notice">お知らせ用パスワード変更</button> <button data-action="logout">管理画面を閉じる</button>`;
+    <h2>その他</h2><button data-action="editLabels">ラベル編集</button> <button data-action="pinChange">管理者PIN変更</button> <button data-action="pinChange" data-k="notice">お知らせ用パスワード変更</button> <button data-action="logout">管理画面を閉じる</button> <button data-action="signOut">ログアウト</button>`;
 }
 
 function render(){
@@ -373,11 +380,11 @@ function render(){
 const refresh=()=>{$('#results').innerHTML=resultsHtml()};
 
 const open=html=>{$('#modal').innerHTML=`<div class="modal"><div class="sheet">${html}</div></div>`};
-const close=()=>{$('#modal').innerHTML='';pending=null};
+const close=()=>{$('#modal').innerHTML='';pending=null;if(needRender){needRender=false;render()}};
 const alertBox=msg=>open(`<p>${esc(msg)}</p><div class="row"><button class="primary" data-action="close">OK</button></div>`);
-let pending=null,draft=[],busy=false,editId=null;
+let needRender=false,pending=null,draft=[],busy=false,editId=null;
 const lastStaff=()=>{try{const v=localStorage.getItem(KEY+'_last');return db.staff.some(x=>x.id===v&&x.active)?v:''}catch(e){return ''}};
-const confirmBox=(msg,fn)=>{open(`<p>${esc(msg)}</p><div class="row"><button data-action="close">キャンセル</button><button class="danger" data-action="ok">削除する</button></div>`);pending=fn};
+const confirmBox=(msg,fn,okLabel)=>{open(`<p>${esc(msg)}</p><div class="row"><button data-action="close">キャンセル</button><button class="danger" data-action="ok">${okLabel||'削除する'}</button></div>`);pending=fn};
 
 /* ノートを開く演出:表紙がその場から全画面に広がりながらめくれる */
 function openBook(btn,id){
@@ -604,6 +611,7 @@ const actions={
     close();commit();render();
   },
   pinChange:d=>open(`<b>${d.k==='notice'?'お知らせ用パスワード変更':'管理者PIN変更'}</b><label for="nPin">新しい番号(4桁以上の数字)</label><input id="nPin" type="password" inputmode="numeric"><div class="row"><button data-action="close">キャンセル</button><button class="primary" data-action="savePin" data-k="${d.k||''}">変更</button></div>`),
+  signOut:()=>confirmBox('ログアウトしますか?',()=>{cloud.signOut()},'ログアウト'),
   savePin:d=>{const v=$('#nPin').value;if(!/^\d{4,}$/.test(v))return;if(d.k==='notice')db.noticePin=v;else db.pin=v;close();commit()}
 };
 
@@ -627,7 +635,178 @@ document.addEventListener('change',async e=>{
     if($('#preview')){preview();if(failed)$('#msg').textContent='読み込めない写真がありました'}
   }
 });
-render();
+
+/* ===================== Firebase 連携 ===================== */
+/* ▼▼ Firebaseコンソールの「プロジェクトの設定 > マイアプリ(ウェブ)」にある firebaseConfig をここに貼り付けてください ▼▼ */
+const FIREBASE_CONFIG={
+  apiKey:'AIzaSyDCmC10HOCqPqV5jD_trNDmzphhdRvRrOU',
+  authDomain:'transfer-note.firebaseapp.com',
+  projectId:'transfer-note',
+  storageBucket:'transfer-note.firebasestorage.app',
+  messagingSenderId:'812649912535',
+  appId:'1:812649912535:web:0d1ab4e34c1f5c0d42b892'
+};
+/* ▲▲ ここまで ▲▲ */
+const FB_VER='10.14.1';
+function makeFirebaseBackend(){
+  let A,Au,F,app,auth,fs;
+  return {
+    async init(){
+      const base='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+      [A,Au,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+      app=A.initializeApp(FIREBASE_CONFIG);auth=Au.getAuth(app);
+      try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
+    },
+    onAuth(cb){Au.onAuthStateChanged(auth,u=>cb(u?{email:u.email}:null))},
+    login(email,pw){return Au.signInWithEmailAndPassword(auth,email,pw)},
+    logout(){return Au.signOut(auth)},
+    listen(h){
+      const un=[];
+      const err=e=>h.error&&h.error(e);
+      un.push(F.onSnapshot(F.doc(fs,'meta','main'),s=>h.meta(s.exists()?s.data():null),err));
+      un.push(F.onSnapshot(F.collection(fs,'posts'),s=>{const m={};s.forEach(d=>m[d.id]=d.data());h.posts(m)},err));
+      un.push(F.onSnapshot(F.collection(fs,'photos'),s=>{const m={};s.forEach(d=>m[d.id]=d.data().d);h.photos(m)},err));
+      return()=>un.forEach(f=>f());
+    },
+    async commit(ops){
+      for(let i=0;i<ops.length;i+=400){
+        const b=F.writeBatch(fs);
+        ops.slice(i,i+400).forEach(o=>{const r=F.doc(fs,o.path);o.type==='set'?b.set(r,o.data):b.delete(r)});
+        await b.commit();
+      }
+    }
+  };
+}
+const canon=o=>o&&typeof o==='object'?Array.isArray(o)?'['+o.map(canon).join(',')+']':'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}':JSON.stringify(o)??'null';
+const hashCache=new Map();
+const phid=src=>{let v=hashCache.get(src);if(v)return v;let h=2166136261;for(let i=0;i<src.length;i++){h^=src.charCodeAt(i);h=Math.imul(h,16777619)}v='p'+(h>>>0).toString(36)+src.length.toString(36);hashCache.set(src,v);return v};
+const META_KEYS=['homes','residents','staff','labels','pin','noticePin'];
+const PHOTO_LIMIT=900000,POST_LIMIT=900000;
+const cloud={
+  be:null,user:null,unsub:null,got:{},snap:{meta:undefined,posts:{},photos:{}},synced:{meta:null,posts:{},photos:{}},timer:null,ready:false,
+  async start(){
+    const g=$('#gate');
+    window.addEventListener('online',()=>$('#offbar').hidden=true);
+    window.addEventListener('offline',()=>$('#offbar').hidden=false);
+    if(!navigator.onLine)$('#offbar').hidden=false;
+    try{
+      if(window.__MOCK_BACKEND__)this.be=window.__MOCK_BACKEND__;
+      else{
+        if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.projectId){g.innerHTML='<div class="gbox"><h2>Firebase未設定</h2><p>ファイル上部の FIREBASE_CONFIG に、Firebaseの設定値を貼り付けてください。</p></div>';return}
+        this.be=makeFirebaseBackend();
+      }
+      await this.be.init();
+    }catch(e){g.innerHTML='<div class="gbox"><h2>接続できませんでした</h2><p>インターネット接続を確認して、ページを開き直してください。</p></div>';return}
+    this.be.onAuth(u=>{this.user=u;u?this.listen():this.showLogin()});
+  },
+  showLogin(msg){
+    if(this.unsub){this.unsub();this.unsub=null}
+    this.ready=false;
+    $('#gate').hidden=false;
+    $('#gate').innerHTML=`<div class="gbox"><h2>申し送りノート</h2><p>ログインしてください</p>
+    <input id="gEmail" type="email" inputmode="email" autocomplete="username" placeholder="メールアドレス">
+    <input id="gPass" type="password" autocomplete="current-password" placeholder="パスワード">
+    <div class="err" id="gErr">${esc(msg||'')}</div>
+    <button class="primary" data-action="gateLogin">ログイン</button></div>`;
+  },
+  async login(){
+    const e=$('#gEmail').value.trim(),p=$('#gPass').value;
+    if(!e||!p){$('#gErr').textContent='メールアドレスとパスワードを入力してください';return}
+    $('#gErr').textContent='ログイン中…';
+    try{await this.be.login(e,p)}catch(x){
+      const c=x&&x.code||'';
+      $('#gErr').textContent=/network/.test(c)?'通信できません。接続を確認してください':/too-many/.test(c)?'試行回数が多すぎます。しばらくしてからお試しください':'メールアドレスまたはパスワードが違います';
+    }
+  },
+  signOut(){this.be.logout().then(()=>location.reload())},
+  listen(){
+    if(this.unsub)return;
+    $('#gate').hidden=false;$('#gate').innerHTML='<div class="gbox"><p>データを読み込み中…</p></div>';
+    this.got={};
+    this.unsub=this.be.listen({
+      meta:m=>{this.snap.meta=m;this.got.meta=1;this.rebuild()},
+      posts:m=>{this.snap.posts=m;this.got.posts=1;this.rebuild()},
+      photos:m=>{this.snap.photos=m;this.got.photos=1;this.rebuild()},
+      error:e=>{if(!this.ready)$('#gate').innerHTML='<div class="gbox"><h2>読み込めませんでした</h2><p>権限がないか、通信に失敗しました。ログインし直してください。</p><button class="primary" data-action="signOut2">ログアウト</button></div>'}
+    });
+  },
+  rebuild(force){
+    if(!(this.got.meta&&this.got.posts&&this.got.photos))return;
+    const {meta,posts,photos}=this.snap;
+    /* 写真ドキュメントが投稿より遅れて届く場合は少し待つ */
+    if(!force){
+      const miss=Object.values(posts).some(p=>(p.photoIds||[]).some(id=>!(id in photos)));
+      if(miss){clearTimeout(this.timer);this.timer=setTimeout(()=>this.rebuild(true),3000);return}
+    }
+    clearTimeout(this.timer);
+    this.synced={meta:meta?canon(pick(meta)):null,posts:{},photos:{}};
+    Object.keys(photos).forEach(k=>this.synced.photos[k]=1);
+    const list=Object.keys(posts).map(id=>{
+      const d=posts[id];this.synced.posts[id]=canon(d);
+      const p={...d,id};p.photos=(d.photoIds||[]).map(k=>photos[k]).filter(Boolean);delete p.photoIds;return p;
+    }).sort((a,b)=>(a.ts||0)-(b.ts||0)||(a.id<b.id?-1:1));
+    if(!meta){ /* クラウドが空:初回設定 */
+      if(!this.ready){this.firstRun();return}
+    }
+    const m=meta||{};
+    db={...emptyDb(),...pick(m),posts:list};
+    migrateDb(db);
+    if(!this.ready){this.ready=true;$('#gate').hidden=true;$('#gate').innerHTML=''}
+    if(isBusyUi()){needRender=true}else render();
+  },
+  firstRun(){
+    const local=localLoad(KEY)||localLoad('moushiokuri_v1');
+    $('#gate').hidden=true;
+    const startEmpty=()=>{db=emptyDb();this.ready=true;this.sync(db);close();render()};
+    if(local&&local.homes&&local.homes.length){
+      pending=null;
+      open(`<b>はじめての設定</b><p>この端末に保存されている申し送りデータがあります。クラウドに取り込みますか?</p><div class="row"><button data-action="fbEmpty">空で始める</button><button class="primary" data-action="fbImport">取り込む</button></div>`);
+      this.importLocal=()=>{const d=migrateDb({...emptyDb(),...local,posts:local.posts||[]});if(!d.noticePin)d.noticePin='1234';d.posts.forEach((p,i)=>{p.ts=p.ts||Date.now()-(d.posts.length-i)*1000});db=d;this.ready=true;this.sync(db);close();render()};
+      this.startEmpty=startEmpty;
+    }else startEmpty();
+  },
+  sync(d){
+    const ops=[];
+    const meta={};META_KEYS.forEach(k=>meta[k]=d[k]);
+    const mc=canon(meta);
+    if(mc!==this.synced.meta)ops.push({type:'set',path:'meta/main',data:clean(meta)});
+    const ref=new Set();const photoOps=[];
+    const now=Date.now();
+    d.posts.forEach((p,i)=>{if(!p.ts)p.ts=now+i});
+    for(const p of d.posts){
+      const ids=(p.photos||[]).map(src=>{
+        const k=phid(src);ref.add(k);
+        if(!this.synced.photos[k]&&!photoOps.some(o=>o.path==='photos/'+k)){
+          if(src.length>PHOTO_LIMIT)throw new Error('size');
+          photoOps.push({type:'set',path:'photos/'+k,data:{d:src}});
+        }
+        return k;
+      });
+      const doc={...p,photoIds:ids};delete doc.photos;delete doc.id;
+      const c=canon(doc);
+      if(c.length>POST_LIMIT)return false;
+      if(this.synced.posts[p.id]!==c)ops.push({type:'set',path:'posts/'+p.id,data:clean(doc)});
+    }
+    const ids=new Set(d.posts.map(p=>p.id));
+    Object.keys(this.synced.posts).forEach(id=>{if(!ids.has(id))ops.push({type:'delete',path:'posts/'+id})});
+    Object.keys(this.synced.photos).forEach(k=>{if(!ref.has(k))ops.push({type:'delete',path:'photos/'+k})});
+    const all=[...photoOps,...ops];
+    if(all.length)this.be.commit(all).catch(e=>alertBox('クラウドへの保存に失敗しました。通信状況を確認してください。'+((e&&e.code)==='permission-denied'?'(権限がありません)':'')));
+    return true;
+  }
+};
+const clean=o=>JSON.parse(JSON.stringify(o));
+const pick=m=>{const o={};META_KEYS.forEach(k=>{if(m[k]!==undefined)o[k]=m[k]});return o};
+const isBusyUi=()=>{const a=document.activeElement;return !!$('#modal').innerHTML||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!$('#gate').contains(a))};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(needRender&&!isBusyUi()){needRender=false;render()}},50));
+Object.assign(actions,{
+  gateLogin:()=>cloud.login(),
+  signOut2:()=>cloud.signOut(),
+  fbImport:()=>cloud.importLocal(),
+  fbEmpty:()=>cloud.startEmpty()
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gPass')cloud.login()});
+cloud.start();
 </script>
 </body>
 </html>
