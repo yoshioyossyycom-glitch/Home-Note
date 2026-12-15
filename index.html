@@ -309,7 +309,7 @@ function noticeBanner(){
 }
 function bookBody(){
   if(ui.book==='company')return datedList(db.posts.filter(p=>!p.homeId&&matches(p)).sort(newest));
-  return (filtering()?'':noticeBanner())+homeBody();
+  return homeBody();
 }
 function homeBody(){
   const all=db.posts.filter(p=>p.homeId===ui.book&&matches(p));
@@ -351,6 +351,7 @@ function listView(){
   return `<div class="page ${a?'a-'+a:''}" style="--c:${c}">
   <div class="stk"><button class="back" data-action="${ui.sec===null?'back':'toIndex'}"><b>‹</b>${ui.sec===null?'ノート一覧へ戻る':'利用者一覧へ戻る'}</button>
   <div class="bthead"><h2 class="bt">${esc(h.name)}${secName?' ／ '+esc(secName):co?'':' <span class="nw">ノート</span>'}</h2>${co?`<button class="wbtn" data-action="newNotice" style="background:${c}">+ お知らせを書く</button>`:`<button class="wbtn" data-action="new" style="background:${c}">+ このノートに書く</button>`}</div></div>
+  ${co?'':noticeBanner()}
   ${filterBar()}
   <div id="results">${bookBody()}</div></div>
 `;
