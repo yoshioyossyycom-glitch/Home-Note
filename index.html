@@ -147,7 +147,10 @@ button.mv{padding:8px 11px}button:disabled{opacity:.35;cursor:default}
 .nw{white-space:nowrap}
 .bthead{display:flex;align-items:center;gap:10px;background:var(--paper);margin:6px 0 0;padding:8px 0;border-bottom:3px solid var(--c)}
 .wbtn{flex:none;color:#fff;border:0;border-radius:99px;padding:9px 12px;font-weight:700;font-size:12.5px;box-shadow:0 2px 6px #0003}
-.lv{display:flex;flex-direction:column;min-height:calc(100vh - var(--hh,56px) - 96px)}.foot{display:flex;justify-content:center;margin:auto 0 4px;padding-top:26px}.foot button{color:var(--sub);background:transparent;padding:10px 26px;border-radius:99px}
+.lv{display:flex;flex-direction:column;min-height:calc(100vh - var(--hh,56px) - 96px)}.nbn{display:block;width:100%;text-align:left;background:#fff7e0;border:1px solid #e6c870;border-left:6px solid #2f4a6b;border-radius:8px;padding:10px 12px;margin-top:12px}
+.nbn-h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:#2f4a6b}
+.nbn-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word;margin:4px 0;font-size:14px}
+.foot{display:flex;justify-content:center;margin:auto 0 4px;padding-top:26px}.foot button{color:var(--sub);background:transparent;padding:10px 26px;border-radius:99px}
 .page .tabs button.on{background:var(--c);border-color:var(--c)}
 .page .card{background:transparent;border:0;border-bottom:1px dashed #cfc3a5;border-radius:0;padding:10px 0}
 .page .card.unread{border-bottom:1px dashed #cfc3a5;border-left:4px solid var(--warn);padding-left:8px}
@@ -297,8 +300,18 @@ function datedList(list){
   list.forEach(p=>{if(p.date!==last){html+=`<h3 class="dt">${dayLabel(p.date)}</h3>`;last=p.date}html+=card(p,undefined,true)});
   return html;
 }
+/* 各ホームのノート最上部に出す、会社からの最新のお知らせ(元の投稿を参照するだけで、複製はしない) */
+function noticeBanner(){
+  const n=db.posts.filter(p=>!p.homeId).sort(newest);
+  if(!n.length)return '';
+  const p=n[0];
+  return `<button class="nbn" data-action="jump" data-id="${p.id}"><span class="nbn-h"><b>会社からのお知らせ</b><span class="note">${esc(upd(p.date))}</span></span><span class="nbn-t">${esc(p.text)}</span>${p.photos&&p.photos.length?`<span class="note">📷 写真${p.photos.length}枚</span>`:''}<span class="hint">${n.length>1?'タップで全文・過去のお知らせへ':'タップで全文へ'}</span></button>`;
+}
 function bookBody(){
   if(ui.book==='company')return datedList(db.posts.filter(p=>!p.homeId&&matches(p)).sort(newest));
+  return (filtering()?'':noticeBanner())+homeBody();
+}
+function homeBody(){
   const all=db.posts.filter(p=>p.homeId===ui.book&&matches(p));
   if(ui.sec===null&&filtering()){
     const groups=[['common','ホーム全体',all.filter(p=>!p.residentId)],...db.residents.filter(r=>r.homeId===ui.book).map(r=>[r.id,r.name+' 様',all.filter(p=>p.residentId===r.id)])].filter(g=>g[2].length);
