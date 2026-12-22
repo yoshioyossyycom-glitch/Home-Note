@@ -147,10 +147,7 @@ button.mv{padding:8px 11px}button:disabled{opacity:.35;cursor:default}
 .nw{white-space:nowrap}
 .bthead{display:flex;align-items:center;gap:10px;background:var(--paper);margin:6px 0 0;padding:8px 0;border-bottom:3px solid var(--c)}
 .wbtn{flex:none;color:#fff;border:0;border-radius:99px;padding:9px 12px;font-weight:700;font-size:12.5px;box-shadow:0 2px 6px #0003}
-.lv{display:flex;flex-direction:column;min-height:calc(100vh - var(--hh,56px) - 96px)}.nbn{display:block;width:100%;text-align:left;background:#fff7e0;border:1px solid #e6c870;border-left:6px solid #2f4a6b;border-radius:8px;padding:10px 12px;margin-top:12px}
-.nbn-h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:#2f4a6b}
-.nbn-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word;margin:4px 0;font-size:14px}
-.foot{display:flex;justify-content:center;margin:auto 0 4px;padding-top:26px}.foot button{color:var(--sub);background:transparent;padding:10px 26px;border-radius:99px}
+.lv{display:flex;flex-direction:column;min-height:calc(100vh - var(--hh,56px) - 96px)}.foot{display:flex;justify-content:center;margin:auto 0 4px;padding-top:26px}.foot button{color:var(--sub);background:transparent;padding:10px 26px;border-radius:99px}
 .page .tabs button.on{background:var(--c);border-color:var(--c)}
 .page .card{background:transparent;border:0;border-bottom:1px dashed #cfc3a5;border-radius:0;padding:10px 0}
 .page .card.unread{border-bottom:1px dashed #cfc3a5;border-left:4px solid var(--warn);padding-left:8px}
@@ -300,13 +297,6 @@ function datedList(list){
   list.forEach(p=>{if(p.date!==last){html+=`<h3 class="dt">${dayLabel(p.date)}</h3>`;last=p.date}html+=card(p,undefined,true)});
   return html;
 }
-/* 各ホームのノート最上部に出す、会社からの最新のお知らせ(元の投稿を参照するだけで、複製はしない) */
-function noticeBanner(){
-  const n=db.posts.filter(p=>!p.homeId).sort(newest);
-  if(!n.length)return '';
-  const p=n[0];
-  return `<button class="nbn" data-action="jump" data-id="${p.id}"><span class="nbn-h"><b>会社からのお知らせ</b><span class="note">${esc(upd(p.date))}</span></span><span class="nbn-t">${esc(p.text)}</span>${p.photos&&p.photos.length?`<span class="note">📷 写真${p.photos.length}枚</span>`:''}<span class="hint">${n.length>1?'タップで全文・過去のお知らせへ':'タップで全文へ'}</span></button>`;
-}
 function bookBody(){
   if(ui.book==='company')return datedList(db.posts.filter(p=>!p.homeId&&matches(p)).sort(newest));
   return homeBody();
@@ -351,7 +341,6 @@ function listView(){
   return `<div class="page ${a?'a-'+a:''}" style="--c:${c}">
   <div class="stk"><button class="back" data-action="${ui.sec===null?'back':'toIndex'}"><b>‹</b>${ui.sec===null?'ノート一覧へ戻る':'利用者一覧へ戻る'}</button>
   <div class="bthead"><h2 class="bt">${esc(h.name)}${secName?' ／ '+esc(secName):co?'':' <span class="nw">ノート</span>'}</h2>${co?`<button class="wbtn" data-action="newNotice" style="background:${c}">+ お知らせを書く</button>`:`<button class="wbtn" data-action="new" style="background:${c}">+ このノートに書く</button>`}</div></div>
-  ${co?'':noticeBanner()}
   ${filterBar()}
   <div id="results">${bookBody()}</div></div>
 `;
@@ -379,7 +368,10 @@ function adminView(){
     +section('職員','staff',db.staff,s=>(SHOW_STAFF&&s.role==='exec'?'【役員】':'')+(s.homeIds.map(i=>nameOf(db.homes,i)).join('、')||'担当ホームなし'),'↑↓で職員の並び順を変更できます(記入者の選択肢の順に反映)。')
     +section('利用者','residents',db.residents,r=>nameOf(db.homes,r.homeId),'↑↓で同じホーム内の表示順を変更できます(ノートの目次に反映)。色は所属ホームの表紙の色です。')
     +`<p class="note" style="margin-top:10px">管理画面にログインした状態で、トップ画面から「会社からのお知らせ」を投稿できます。</p>
-    <h2>その他</h2><button data-action="editLabels">ラベル編集</button> <button data-action="pinChange">管理者PIN変更</button> <button data-action="pinChange" data-k="notice">お知らせ用パスワード変更</button> <button data-action="logout">管理画面を閉じる</button> <button data-action="signOut">ログアウト</button> <button data-action="pwChange">ログインパスワード変更</button>`;
+    <h2>その他</h2><button data-action="editLabels">ラベル編集</button> <button data-action="pinChange">管理者PIN変更</button> <button data-action="pinChange" data-k="notice">お知らせ用パスワード変更</button> <button data-action="logout">管理画面を閉じる</button> <button data-action="signOut">ログアウト</button> <button data-action="pwChange">ログインパスワード変更</button>
+    <h2>バックアップ</h2><p class="note">いまの記録を、ファイルとして端末に保存します。</p>
+    <div class="row acts"><button class="primary" data-action="backupHtml">読みやすい形で保存(HTML)</button><button data-action="backupJson">復元用データで保存(JSON)</button></div>
+    <p class="note" style="margin-top:6px">読みやすい形:会社のお知らせ→各ホーム→利用者の順に、写真・返信・確認も含めて保存します。ブラウザで開いて、そのまま印刷やPDF化もできます。</p>`;
 }
 
 function render(){
@@ -848,6 +840,42 @@ const clean=o=>JSON.parse(JSON.stringify(o));
 const pick=m=>{const o={};META_KEYS.forEach(k=>{if(m[k]!==undefined)o[k]=m[k]});return o};
 const isBusyUi=()=>{const a=document.activeElement;return !!$('#modal').innerHTML||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!$('#gate').contains(a))};
 document.addEventListener('focusout',()=>setTimeout(()=>{if(needRender&&!isBusyUi()){needRender=false;render()}},50));
+function downloadFile(name,mime,text){
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:mime}));
+  a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+function backupName(ext){const d=new Date();return `申し送りバックアップ_${ymd(d)}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.${ext}`}
+function backupHtml(){
+  const fmt=p=>{
+    const labs=(p.labels||[]).map(id=>{const l=by(db.labels,id);return l?`<span class="lb" style="background:${esc(l.color)}">${esc(l.name)}</span>`:''}).join('');
+    const reps=(p.replies||[]).map(r=>`<div class="rp"><div class="mt">返信 ・ 記入者:${esc(nameOf(db.staff,r.staffId))} ・ ${esc(r.date)} ${esc(r.time)}${r.edited?'(修正済)':''}</div><div class="tx">${esc(r.text)}</div></div>`).join('');
+    const cf=(p.confirms||[]).length?`<div class="cf">✔ 確認済み:${p.confirms.map(id=>esc(nameOf(db.staff,id))).join('、')}</div>`:'';
+    return `<article><div class="mt">${esc(p.date)} ${esc(p.time)}${p.edited?'(修正済)':''} ・ 記入者:${esc(p.authorId?nameOf(db.staff,p.authorId):'-')} ${labs}</div><div class="tx">${esc(p.text)}</div>${(p.photos||[]).map(src=>`<img src="${esc(src)}" alt="添付写真">`).join('')}${reps}${cf}</article>`;
+  };
+  const list=a=>a.slice().sort(newest).map(fmt).join('')||'<p class="em">記録はありません</p>';
+  let body=`<h2>会社からのお知らせ</h2>${list(db.posts.filter(p=>!p.homeId))}`;
+  db.homes.forEach(h=>{
+    const hp=db.posts.filter(p=>p.homeId===h.id);
+    if(!hp.length&&!h.active)return;
+    body+=`<h2 style="border-color:${esc(colorOf(h))}">${esc(h.name)}${h.active?'':'(停止中)'}</h2><h3>ホーム全体</h3>${list(hp.filter(p=>!p.residentId))}`;
+    db.residents.filter(r=>r.homeId===h.id).forEach(r=>{
+      const rp=hp.filter(p=>p.residentId===r.id);
+      if(rp.length||r.active)body+=`<h3>${esc(r.name)} 様${r.active?'':'(停止中)'}</h3>${list(rp)}`;
+    });
+  });
+  const now=new Date();
+  return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>申し送りバックアップ ${ymd(now)}</title><style>
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;max-width:760px;margin:0 auto;padding:16px;color:#1d2a27;line-height:1.7;background:#fff}
+h1{font-size:20px}h2{font-size:18px;margin:34px 0 8px;padding-left:10px;border-left:6px solid #2f4a6b}h3{font-size:15px;margin:20px 0 6px;color:#555;border-bottom:1px solid #ddd}
+article{border-bottom:1px dashed #ccc;padding:10px 0;break-inside:avoid}.mt{font-size:12px;color:#666}.tx{white-space:pre-wrap;word-break:break-word;margin:4px 0}
+img{max-width:220px;max-height:220px;margin:4px 6px 4px 0;border-radius:6px;border:1px solid #ddd}.rp{background:#f4f4f1;border-left:4px solid #999;padding:6px 10px;margin-top:6px}.cf{font-size:13px;color:#1f7a68;font-weight:700;margin-top:4px}
+.lb{color:#fff;border-radius:5px;padding:0 6px;font-weight:700;margin-left:4px}.em{color:#999}.note{font-size:12px;color:#666}
+</style></head><body><h1>申し送りノート バックアップ</h1><p class="note">保存日時:${ymd(now)} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} ／ 投稿 ${db.posts.length}件</p>${body}</body></html>`;
+}
+Object.assign(actions,{
+  backupHtml:()=>{try{downloadFile(backupName('html'),'text/html;charset=utf-8','\ufeff'+backupHtml())}catch(e){alertBox('保存できませんでした')}},
+  backupJson:()=>{try{const d={...db};delete d.pin;delete d.noticePin;downloadFile(backupName('json'),'application/json',JSON.stringify({app:'moushiokuri',savedAt:new Date().toISOString(),data:d}))}catch(e){alertBox('保存できませんでした')}}
+});
 Object.assign(actions,{
   gateLogin:()=>cloud.login(),
   pwChange:()=>open('<b>ログインパスワード変更</b><label for="pwCur">現在のパスワード</label><input id="pwCur" type="password" autocomplete="current-password"><label for="pwNew">新しいパスワード(6文字以上)</label><input id="pwNew" type="password" autocomplete="new-password"><label for="pwNew2">新しいパスワード(確認)</label><input id="pwNew2" type="password" autocomplete="new-password"><p class="note" id="msg"></p><div class="row"><button data-action="close">キャンセル</button><button class="primary" data-action="savePw">変更</button></div>'),
