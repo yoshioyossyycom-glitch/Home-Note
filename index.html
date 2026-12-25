@@ -138,8 +138,8 @@ button.mv{padding:8px 11px}button:disabled{opacity:.35;cursor:default}
 .vsw button.on{background:var(--c);color:#fff}
 .flwrap{border-bottom:5px double var(--c)}
 .fl{border-top:5px double var(--c);padding:10px 2px 12px}
-.flh{display:block;width:100%;text-align:left;background:transparent;border:0;padding:0;font-size:14px;line-height:1.6;color:var(--ink)}
-.flh b{margin-right:4px}.flh b:first-child{color:var(--c)}
+.flh{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;width:100%;text-align:left;background:transparent;border:0;padding:0;font-size:14px;line-height:1.6;color:var(--ink)}
+.flh b{margin:0;white-space:nowrap}.flh .f-d{color:#555}.flh .f-n{color:var(--c);font-size:15px}.flh .f-a{color:#1d2a27}
 .flab2{margin-top:2px}.fl .body{margin-top:6px}
 .idx.grp{margin-top:16px;margin-bottom:2px}
 .idx.sub{margin-left:22px;width:calc(100% - 22px);border-left-width:5px}
@@ -313,7 +313,7 @@ function bookBody(){
 function flowItem(p){
   const who=p.residentId?nameOf(db.residents,p.residentId)+' 様':'ホーム全体';
   const labs=(p.labels||[]).map(id=>{const l=by(db.labels,id);return l?`<span class="lb" style="--lc:${esc(l.color)}">${esc(l.name)}</span>`:''}).join('');
-  return `<article class="fl" data-pid="${p.id}"><button class="flh" data-action="jump" data-id="${p.id}"><b>【${esc(upd(p.date))} ${esc(p.time)}　${esc(who)}】</b>${p.authorId?`<b>【記入者：${esc(sname(p.authorId))}】</b>`:''}${p.edited?'<span class="note">(修正済)</span>':''}</button>${labs?`<div class="flab2">${labs}</div>`:''}
+  return `<article class="fl" data-pid="${p.id}"><button class="flh" data-action="jump" data-id="${p.id}"><b class="f-d">【${esc(upd(p.date))} ${esc(p.time)}】</b><b class="f-n">【${esc(who)}】</b>${p.authorId?`<b class="f-a">【記入者：${esc(sname(p.authorId))}】</b>`:''}${p.edited?'<span class="note">(修正済)</span>':''}</button>${labs?`<div class="flab2">${labs}</div>`:''}
   <div class="body">${esc(p.text)}</div>
   ${(p.photos||[]).length?`<div class="thumbs">${p.photos.map((src,i)=>`<img src="${esc(src)}" alt="添付写真${i+1}" data-action="photo" data-id="${p.id}" data-i="${i}">`).join('')}</div>`:''}
   ${(p.replies||[]).map(r=>`<div class="reply"><div class="meta"><span class="scope who">返信 記入者：${esc(sname(r.staffId))}</span><span>${esc(r.date)} ${esc(r.time)}${r.edited?'(修正済)':''}</span></div><div class="body">${esc(r.text)}</div></div>`).join('')}
