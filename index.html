@@ -133,6 +133,14 @@ button.mv{padding:8px 11px}button:disabled{opacity:.35;cursor:default}
 @keyframes flipout{from{opacity:.2;transform:perspective(1400px) rotateY(-60deg)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.page{animation:none!important}}
 .idx{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fffdf6;border:1px solid #d9ccaa;border-left:8px solid var(--c);border-radius:4px 10px 10px 4px;padding:14px 12px;margin-top:8px;box-shadow:1px 2px 0 #e2d6b6;font-size:15px}
+.vsw{display:flex;gap:0;margin-top:10px;border:1px solid var(--c);border-radius:10px;overflow:hidden}
+.vsw button{flex:1;border:0;border-radius:0;background:#fffdf6;color:var(--c);font-weight:700;padding:10px 6px}
+.vsw button.on{background:var(--c);color:#fff}
+.flwrap{border-bottom:5px double var(--c)}
+.fl{border-top:5px double var(--c);padding:10px 2px 12px}
+.flh{display:block;width:100%;text-align:left;background:transparent;border:0;padding:0;font-size:14px;line-height:1.6;color:var(--ink)}
+.flh b{margin-right:4px}.flh b:first-child{color:var(--c)}
+.flab2{margin-top:2px}.fl .body{margin-top:6px}
 .idx.grp{margin-top:16px;margin-bottom:2px}
 .idx.sub{margin-left:22px;width:calc(100% - 22px);border-left-width:5px}
 .idx .nm{flex:1;font-weight:700;min-width:0}
@@ -205,7 +213,7 @@ const migrateDb=d=>{
 let db=emptyDb();
 const SHOW_FOLLOWUP=false; /* リプライ(続報)ボタンは一旦オフ。既存のリプライ記録の表示は残す */
 const SHOW_STAFF=false; /* 職員表示・既読確認は一旦オフ(データ構造は残してある) */
-const ui={tab:'list',me:'',q:'',from:'',to:'',admin:false,book:null,sec:null,allN:false,fOpen:false,anim:null,nAuth:false,fLabels:[],adm:{homes:false,staff:false,residents:false}};
+const ui={tab:'list',me:'',q:'',from:'',to:'',admin:false,book:null,sec:null,allN:false,flow:false,fOpen:false,anim:null,nAuth:false,fLabels:[],adm:{homes:false,staff:false,residents:false}};
 
 
 const $=s=>document.querySelector(s);
@@ -301,8 +309,24 @@ function bookBody(){
   if(ui.book==='company')return datedList(db.posts.filter(p=>!p.homeId&&matches(p)).sort(newest));
   return homeBody();
 }
+/* 更新順(新しい順)に、ホーム全体・各利用者の投稿をまとめて並べる表示 */
+function flowItem(p){
+  const who=p.residentId?nameOf(db.residents,p.residentId)+' 様':'ホーム全体';
+  const labs=(p.labels||[]).map(id=>{const l=by(db.labels,id);return l?`<span class="lb" style="--lc:${esc(l.color)}">${esc(l.name)}</span>`:''}).join('');
+  return `<article class="fl" data-pid="${p.id}"><button class="flh" data-action="jump" data-id="${p.id}"><b>【${esc(upd(p.date))} ${esc(p.time)}　${esc(who)}】</b>${p.authorId?`<b>【記入者：${esc(sname(p.authorId))}】</b>`:''}${p.edited?'<span class="note">(修正済)</span>':''}</button>${labs?`<div class="flab2">${labs}</div>`:''}
+  <div class="body">${esc(p.text)}</div>
+  ${(p.photos||[]).length?`<div class="thumbs">${p.photos.map((src,i)=>`<img src="${esc(src)}" alt="添付写真${i+1}" data-action="photo" data-id="${p.id}" data-i="${i}">`).join('')}</div>`:''}
+  ${(p.replies||[]).map(r=>`<div class="reply"><div class="meta"><span class="scope who">返信 記入者：${esc(sname(r.staffId))}</span><span>${esc(r.date)} ${esc(r.time)}${r.edited?'(修正済)':''}</span></div><div class="body">${esc(r.text)}</div></div>`).join('')}
+  ${(p.confirms||[]).length?`<div class="confirmed">✔ 確認済み:${p.confirms.map(id=>esc(sname(id))).join('、')}</div>`:''}</article>`;
+}
+function flowList(all){
+  const l=all.slice().sort(newest);
+  if(!l.length)return '<p class="empty">該当する申し送りはありません</p>';
+  return `<p class="note" style="margin-top:12px">新しい順に ${l.length}件(見出しをタップすると、その投稿の場所へ移動します)</p><div class="flwrap">${l.map(flowItem).join('')}</div>`;
+}
 function homeBody(){
   const all=db.posts.filter(p=>p.homeId===ui.book&&matches(p));
+  if(ui.sec===null&&ui.flow)return flowList(all);
   if(ui.sec===null&&filtering()){
     const groups=[['common','ホーム全体',all.filter(p=>!p.residentId)],...db.residents.filter(r=>r.homeId===ui.book).map(r=>[r.id,r.name+' 様',all.filter(p=>p.residentId===r.id)])].filter(g=>g[2].length);
     if(!groups.length)return '<p class="empty">該当する申し送りはありません</p>';
@@ -342,6 +366,7 @@ function listView(){
   <div class="stk"><button class="back" data-action="${ui.sec===null?'back':'toIndex'}"><b>‹</b>${ui.sec===null?'ノート一覧へ戻る':'利用者一覧へ戻る'}</button>
   <div class="bthead"><h2 class="bt">${esc(h.name)}${secName?' ／ '+esc(secName):co?'':' <span class="nw">ノート</span>'}</h2>${co?`<button class="wbtn" data-action="newNotice" style="background:${c}">+ お知らせを書く</button>`:`<button class="wbtn" data-action="new" style="background:${c}">+ このノートに書く</button>`}</div></div>
   ${filterBar()}
+  ${!co&&ui.sec===null?`<div class="vsw" role="group" aria-label="表示の切り替え"><button data-action="view" data-v="idx" class="${ui.flow?'':'on'}" aria-pressed="${!ui.flow}">目次(利用者別)</button><button data-action="view" data-v="flow" class="${ui.flow?'on':''}" aria-pressed="${ui.flow}">更新順で一覧</button></div>`:''}
   <div id="results">${bookBody()}</div></div>
 `;
 }
@@ -398,7 +423,7 @@ const confirmBox=(msg,fn,okLabel)=>{open(`<p>${esc(msg)}</p><div class="row"><bu
 /* ノートを開く演出:表紙がその場から全画面に広がりながらめくれる */
 function openBook(btn,id){
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const go=()=>{ui.book=id;ui.sec=null;ui.anim='open';render();window.scrollTo(0,0)};
+  const go=()=>{ui.book=id;ui.sec=null;ui.flow=false;ui.anim='open';render();window.scrollTo(0,0)};
   if(reduce){go();return}
   const r=btn.getBoundingClientRect(),ov=document.createElement('div');
   ov.className='opening';ov.setAttribute('aria-hidden','true');
@@ -513,7 +538,8 @@ const actions={
   fold:d=>{ui.adm[d.kind]=!ui.adm[d.kind];render()},
   moreN:()=>{ui.allN=!ui.allN;refresh()},
   open:(d,el)=>openBook(el,d.id),
-  back:()=>{ui.book=null;ui.nAuth=false;Object.assign(ui,{q:'',from:'',to:'',fLabels:[],sec:null});render();window.scrollTo(0,0)},
+  back:()=>{ui.book=null;ui.nAuth=false;Object.assign(ui,{q:'',from:'',to:'',fLabels:[],sec:null,flow:false});render();window.scrollTo(0,0)},
+  view:d=>{ui.flow=d.v==='flow';render()},
   sec:d=>{ui.sec=d.id;ui.anim='in';render();window.scrollTo(0,0)},
   toIndex:()=>{ui.sec=null;ui.anim='out';render();window.scrollTo(0,0)},
   delPost:d=>confirmBox('この投稿を削除しますか?',()=>{db.posts=db.posts.filter(p=>p.id!==d.id);commit();render()}),
