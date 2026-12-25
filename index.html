@@ -316,13 +316,14 @@ function flowItem(p){
   return `<article class="fl" data-pid="${p.id}"><button class="flh" data-action="jump" data-id="${p.id}"><b class="f-d">【${esc(upd(p.date))} ${esc(p.time)}】</b><b class="f-n">【${esc(who)}】</b>${p.authorId?`<b class="f-a">【記入者：${esc(sname(p.authorId))}】</b>`:''}${p.edited?'<span class="note">(修正済)</span>':''}</button>${labs?`<div class="flab2">${labs}</div>`:''}
   <div class="body">${esc(p.text)}</div>
   ${(p.photos||[]).length?`<div class="thumbs">${p.photos.map((src,i)=>`<img src="${esc(src)}" alt="添付写真${i+1}" data-action="photo" data-id="${p.id}" data-i="${i}">`).join('')}</div>`:''}
-  ${(p.replies||[]).map(r=>`<div class="reply"><div class="meta"><span class="scope who">返信 記入者：${esc(sname(r.staffId))}</span><span>${esc(r.date)} ${esc(r.time)}${r.edited?'(修正済)':''}</span></div><div class="body">${esc(r.text)}</div></div>`).join('')}
-  ${(p.confirms||[]).length?`<div class="confirmed">✔ 確認済み:${p.confirms.map(id=>esc(sname(id))).join('、')}</div>`:''}</article>`;
+  ${(p.replies||[]).map(r=>`<div class="reply"><div class="meta"><span class="scope who">返信 記入者：${esc(sname(r.staffId))}</span><span>${esc(r.date)} ${esc(r.time)}${r.edited?'(修正済)':''}</span></div><div class="body">${esc(r.text)}</div><button class="del edt" data-action="editReply" data-id="${p.id}" data-rid="${r.id}">返信を修正</button><button class="del" data-action="delReply" data-id="${p.id}" data-rid="${r.id}">返信を削除</button></div>`).join('')}
+  ${(p.confirms||[]).length?`<div class="confirmed">✔ 確認済み:${p.confirms.map(id=>esc(sname(id))).join('、')}</div>`:''}
+  <div class="row acts"><button data-action="reply" data-id="${p.id}">返信</button><button data-action="confirm" data-id="${p.id}">確認${(p.confirms||[]).length?` (${p.confirms.length})`:''}</button><span class="grow"></span><button data-action="editPost" data-id="${p.id}">修正</button><button class="danger" data-action="delPost" data-id="${p.id}">削除</button></div></article>`;
 }
 function flowList(all){
   const l=all.slice().sort(newest);
   if(!l.length)return '<p class="empty">該当する申し送りはありません</p>';
-  return `<p class="note" style="margin-top:12px">新しい順に ${l.length}件(見出しをタップすると、その投稿の場所へ移動します)</p><div class="flwrap">${l.map(flowItem).join('')}</div>`;
+  return `<p class="note" style="margin-top:12px">新しい順に ${l.length}件(見出しをタップすると、利用者ごとのページの該当箇所へ移動します)</p><div class="flwrap">${l.map(flowItem).join('')}</div>`;
 }
 function homeBody(){
   const all=db.posts.filter(p=>p.homeId===ui.book&&matches(p));
