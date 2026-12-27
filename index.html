@@ -11,7 +11,8 @@
 <style>
 :root{--bg:#efe9dc;--card:#fff;--ink:#1d2a27;--sub:#6b7570;--line:#ddd5c3;--main:#1f7a68;--soft:#e3f1ed;--warn:#c4472d;--wsoft:#fdece8;--paper:#fffbee}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:90px}
+@font-face{font-family:"Piroji";src:url("piroji.ttf") format("truetype");font-display:swap}
+body{font-family:"Piroji",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:90px}
 header{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:background .3s}
 header h1{font-size:18px;display:flex;align-items:center;gap:10px;letter-spacing:.04em}
 .logo{flex:none;width:36px;height:36px;background:#fff;border-radius:11px;padding:3px;box-shadow:0 1px 4px #0003;display:flex}
