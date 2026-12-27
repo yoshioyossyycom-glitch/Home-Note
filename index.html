@@ -301,19 +301,17 @@ function searchResults(){
 /* ---- ノートのページ ---- */
 function datedList(list){
   if(!list.length)return '<p class="empty">このページに記録はありません</p>';
-  let html='',last='';
-  list.forEach(p=>{if(p.date!==last){html+=`<h3 class="dt">${dayLabel(p.date)}</h3>`;last=p.date}html+=card(p,undefined,true)});
-  return html;
+  return `<div class="flwrap">${list.map(p=>flowItem(p,true)).join('')}</div>`;
 }
 function bookBody(){
   if(ui.book==='company')return datedList(db.posts.filter(p=>!p.homeId&&matches(p)).sort(newest));
   return homeBody();
 }
 /* 更新順(新しい順)に、ホーム全体・各利用者の投稿をまとめて並べる表示 */
-function flowItem(p){
-  const who=p.residentId?nameOf(db.residents,p.residentId)+' 様':'ホーム全体';
+function flowItem(p,plain){
+  const who=!p.homeId?'会社からのお知らせ':p.residentId?nameOf(db.residents,p.residentId)+' 様':'ホーム全体';
   const labs=(p.labels||[]).map(id=>{const l=by(db.labels,id);return l?`<span class="lb" style="--lc:${esc(l.color)}">${esc(l.name)}</span>`:''}).join('');
-  return `<article class="fl" data-pid="${p.id}"><button class="flh" data-action="jump" data-id="${p.id}"><b class="f-d">【${esc(upd(p.date))} ${esc(p.time)}】</b><b class="f-n">【${esc(who)}】</b>${p.authorId?`<b class="f-a">【記入者：${esc(sname(p.authorId))}】</b>`:''}${p.edited?'<span class="note">(修正済)</span>':''}</button>${labs?`<div class="flab2">${labs}</div>`:''}
+  return `<article class="fl" data-pid="${p.id}"><${plain?'div':'button'} class="flh"${plain?'':` data-action="jump" data-id="${p.id}"`}><b class="f-d">【${esc(upd(p.date))} ${esc(p.time)}】</b><b class="f-n">【${esc(who)}】</b>${p.authorId?`<b class="f-a">【記入者：${esc(sname(p.authorId))}】</b>`:''}${p.edited?'<span class="note">(修正済)</span>':''}</${plain?'div':'button'}>${labs?`<div class="flab2">${labs}</div>`:''}
   <div class="body">${esc(p.text)}</div>
   ${(p.photos||[]).length?`<div class="thumbs">${p.photos.map((src,i)=>`<img src="${esc(src)}" alt="添付写真${i+1}" data-action="photo" data-id="${p.id}" data-i="${i}">`).join('')}</div>`:''}
   ${(p.replies||[]).map(r=>`<div class="reply"><div class="meta"><span class="scope who">返信 記入者：${esc(sname(r.staffId))}</span><span>${esc(r.date)} ${esc(r.time)}${r.edited?'(修正済)':''}</span></div><div class="body">${esc(r.text)}</div><button class="del edt" data-action="editReply" data-id="${p.id}" data-rid="${r.id}">返信を修正</button><button class="del" data-action="delReply" data-id="${p.id}" data-rid="${r.id}">返信を削除</button></div>`).join('')}
@@ -331,7 +329,7 @@ function homeBody(){
   if(ui.sec===null&&filtering()){
     const groups=[['common','ホーム全体',all.filter(p=>!p.residentId)],...db.residents.filter(r=>r.homeId===ui.book).map(r=>[r.id,r.name+' 様',all.filter(p=>p.residentId===r.id)])].filter(g=>g[2].length);
     if(!groups.length)return '<p class="empty">該当する申し送りはありません</p>';
-    return groups.map(([id,label,l])=>`<button class="idx grp" data-action="sec" data-id="${id}"><span class="nm">${esc(label)}</span><span class="ct">${l.length}件</span></button>${l.sort(newest).map(p=>card(p)).join('')}`).join('');
+    return groups.map(([id,label,l])=>`<button class="idx grp" data-action="sec" data-id="${id}"><span class="nm">${esc(label)}</span><span class="ct">${l.length}件</span></button><div class="flwrap">${l.sort(newest).map(p=>flowItem(p,true)).join('')}</div>`).join('');
   }
   if(ui.sec===null){
     const row=(id,label,l,cls)=>`<button class="idx ${cls}" data-action="sec" data-id="${id}"><span class="nm">${esc(label)}</span><span class="ct">${l.length}件${l.length?'<br>最終更新 '+esc(upd(l.slice().sort(newest)[0].date)):''}</span></button>`;
@@ -341,9 +339,7 @@ function homeBody(){
   }
   const list=all.filter(p=>ui.sec==='common'?!p.residentId:p.residentId===ui.sec).sort(newest);
   if(!list.length)return '<p class="empty">このページに申し送りはありません</p>';
-  let html='',last='';
-  list.forEach(p=>{if(p.date!==last){html+=`<h3 class="dt">${dayLabel(p.date)}</h3>`;last=p.date}html+=card(p,undefined,true)});
-  return html;
+  return `<div class="flwrap">${list.map(p=>flowItem(p,true)).join('')}</div>`;
 }
 const resultsHtml=()=>ui.book?bookBody():topBody();
 
@@ -475,6 +471,8 @@ function newPost(home,res,post){
   <div>${db.labels.filter(l=>l.active||(post&&(post.labels||[]).includes(l.id))).map(l=>`<label class="check"><input type="checkbox" name="fLab" value="${l.id}"${post&&(post.labels||[]).includes(l.id)?' checked':''}>${esc(l.name)}</label>`).join('')}</div>
   <div class="row"><button data-action="close">キャンセル</button><button class="primary grow" data-action="savePost">${post?'修正を保存':'登録する'}</button></div>`);
   if(draft.length)preview();
+  const tint=()=>{const sel=$('#fHome'),b=document.querySelector('[data-action=savePost]');if(!sel||!b)return;const h=by(db.homes,sel.value);const c=h?colorOf(h):COMPANY.color;b.style.background=c;b.style.borderColor=c};
+  const fh=$('#fHome');if(fh){fh.addEventListener('change',tint);tint()}
 }
 function preview(){
   $('#preview').innerHTML=draft.map((s,i)=>`<img src="${s}" alt="選択中の写真" data-action="dropPhoto" data-i="${i}">`).join('');
