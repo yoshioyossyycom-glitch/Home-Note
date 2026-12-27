@@ -321,7 +321,7 @@ function flowItem(p,plain){
 function flowList(all){
   const l=all.slice().sort(newest);
   if(!l.length)return '<p class="empty">該当する申し送りはありません</p>';
-  return `<p class="note" style="margin-top:12px">新しい順に ${l.length}件(見出しをタップすると、利用者ごとのページの該当箇所へ移動します)</p><div class="flwrap">${l.map(flowItem).join('')}</div>`;
+  return `<p class="note" style="margin-top:12px">新しい順に ${l.length}件(見出しをタップすると、利用者ごとのページの該当箇所へ移動します)</p><div class="flwrap">${l.map(p=>flowItem(p)).join('')}</div>`;
 }
 function homeBody(){
   const all=db.posts.filter(p=>p.homeId===ui.book&&matches(p));
