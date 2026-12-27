@@ -442,6 +442,22 @@ const lastStaff=()=>{try{const v=localStorage.getItem(KEY+'_last');return db.sta
 const confirmBox=(msg,fn,okLabel)=>{open(`<p>${esc(msg)}</p><div class="row"><button data-action="close">キャンセル</button><button class="danger" data-action="ok">${okLabel||'削除する'}</button></div>`);pending=fn};
 
 /* ノートを開く演出:表紙がその場から全画面に広がりながらめくれる */
+/* ノートを閉じる演出:全画面のページが縮みながら表紙が閉じ、一覧の元の位置に戻る */
+function closeBook(id){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const btn=document.querySelector(`.nb[data-id="${id}"]`);if(!btn)return;
+  const r=btn.getBoundingClientRect(),ov=document.createElement('div');
+  ov.className='opening';ov.setAttribute('aria-hidden','true');
+  ov.style.cssText=`transition:none;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--c:${id==='company'?COMPANY.color:colorOf(by(db.homes,id))}`;
+  ov.innerHTML=`<div class="op-paper"></div><div class="nb op-cover" style="transition:none">${btn.innerHTML}</div>`;
+  btn.style.visibility='hidden';document.body.append(ov);
+  const cover=ov.querySelector('.op-cover'),D={duration:650,easing:'ease',fill:'both'};
+  const px=n=>n+'px';
+  const a1=ov.animate([{left:'0px',top:'0px',width:px(innerWidth),height:px(innerHeight)},{left:px(r.left),top:px(r.top),width:px(r.width),height:px(r.height)}],D);
+  cover.animate([{transform:'rotateY(-170deg)'},{transform:'rotateY(0deg)'}],D);
+  const done=()=>{btn.style.visibility='';ov.remove()};
+  a1.onfinish=done;a1.oncancel=done;setTimeout(done,1000);
+}
 function openBook(btn,id){
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const go=()=>{ui.book=id;ui.sec=null;ui.flow=false;ui.anim='open';render();window.scrollTo(0,0)};
@@ -561,7 +577,7 @@ const actions={
   fold:d=>{ui.adm[d.kind]=!ui.adm[d.kind];render()},
   moreN:()=>{ui.allN=!ui.allN;refresh()},
   open:(d,el)=>openBook(el,d.id),
-  back:()=>{ui.book=null;ui.nAuth=false;Object.assign(ui,{q:'',from:'',to:'',fLabels:[],sec:null,flow:false});render();window.scrollTo(0,0)},
+  back:()=>{const id=ui.book;ui.book=null;ui.nAuth=false;Object.assign(ui,{q:'',from:'',to:'',fLabels:[],sec:null,flow:false});render();window.scrollTo(0,0);closeBook(id)},
   view:d=>{ui.flow=d.v==='flow';render()},
   sec:d=>{const sn=snapPage();ui.sec=d.id;render();window.scrollTo(0,0);flipPage(sn,'fwd')},
   toIndex:()=>{const sn=snapPage();ui.sec=null;render();window.scrollTo(0,0);flipPage(sn,'back')},
