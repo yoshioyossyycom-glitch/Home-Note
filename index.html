@@ -410,7 +410,7 @@ function render(){
 }
 const refresh=()=>{$('#results').innerHTML=resultsHtml()};
 
-const open=html=>{$('#modal').innerHTML=`<div class="modal"><div class="sheet">${html}</div></div>`};
+const open=html=>{const bc=(ui.tab==='list'&&ui.book)?bookColor():'';$('#modal').innerHTML=`<div class="modal"><div class="sheet"${bc?` style="--main:${bc}"`:''}>${html}</div></div>`};
 const close=()=>{$('#modal').innerHTML='';pending=null;if(needRender){needRender=false;render()}};
 const alertBox=msg=>open(`<p>${esc(msg)}</p><div class="row"><button class="primary" data-action="close">OK</button></div>`);
 let needRender=false,pending=null,draft=[],busy=false,editId=null;
