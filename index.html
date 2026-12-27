@@ -354,6 +354,30 @@ function filterBar(){
     <div class="row"><button data-action="clear">条件をクリア</button></div>
   </div></div></div>`;
 }
+/* ノートをめくる動き:深い階層へは左の留め具を軸に前のページをめくり、戻るときは逆にめくり戻す */
+function snapPage(){
+  const p=document.querySelector('.page');if(!p||matchMedia('(prefers-reduced-motion:reduce)').matches)return null;
+  window.scrollTo(0,0);return {c:p.cloneNode(true),h:p.offsetHeight};
+}
+function flipPage(sn,dir){
+  const p=document.querySelector('.page');if(!sn||!p)return;
+  const r=p.getBoundingClientRect(),c=sn.c,T='perspective(1800px) ';
+  c.classList.remove('a-open','a-in','a-out');
+  c.setAttribute('aria-hidden','true');
+  c.style.cssText=`position:absolute;left:${r.left+scrollX}px;top:${r.top+scrollY}px;width:${p.offsetWidth}px;height:${Math.min(sn.h,innerHeight*1.2)}px;overflow:hidden;margin:0;pointer-events:none;transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;z-index:${dir==='fwd'?30:1}`;
+  document.body.append(c);
+  const bf=el=>{el.style.backfaceVisibility='hidden';el.style.webkitBackfaceVisibility='hidden';el.style.transformOrigin='left center'};
+  let a;
+  if(dir==='fwd'){
+    a=c.animate([{transform:T+'rotateY(0deg)'},{transform:T+'rotateY(-180deg)'}],{duration:650,easing:'ease-in-out'});
+    c.style.transform=T+'rotateY(-180deg)';
+  }else{
+    bf(p);p.style.position='relative';p.style.zIndex='2';
+    a=p.animate([{transform:T+'rotateY(-180deg)'},{transform:T+'rotateY(0deg)'}],{duration:650,easing:'ease-in-out'});
+  }
+  const done=()=>{c.remove();p.style.zIndex='';p.style.backfaceVisibility='';p.style.webkitBackfaceVisibility=''};
+  a.onfinish=done;a.oncancel=done;setTimeout(done,900);
+}
 function listView(){
   const a=ui.anim;ui.anim=null;
   if(!ui.book)return `<div id="results">${topBody()}</div>`;
@@ -539,8 +563,8 @@ const actions={
   open:(d,el)=>openBook(el,d.id),
   back:()=>{ui.book=null;ui.nAuth=false;Object.assign(ui,{q:'',from:'',to:'',fLabels:[],sec:null,flow:false});render();window.scrollTo(0,0)},
   view:d=>{ui.flow=d.v==='flow';render()},
-  sec:d=>{ui.sec=d.id;ui.anim='in';render();window.scrollTo(0,0)},
-  toIndex:()=>{ui.sec=null;ui.anim='out';render();window.scrollTo(0,0)},
+  sec:d=>{const sn=snapPage();ui.sec=d.id;render();window.scrollTo(0,0);flipPage(sn,'fwd')},
+  toIndex:()=>{const sn=snapPage();ui.sec=null;render();window.scrollTo(0,0);flipPage(sn,'back')},
   delPost:d=>confirmBox('この投稿を削除しますか?',()=>{db.posts=db.posts.filter(p=>p.id!==d.id);commit();render()}),
   ok:()=>{const fn=pending;close();fn&&fn()},
   close,
