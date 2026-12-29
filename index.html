@@ -528,8 +528,8 @@ function replyForm(id,rid){
   <div id="msg" class="note"></div>
   <div class="row"><button data-action="close">キャンセル</button><button class="primary grow" data-action="saveReply" data-id="${id}" data-rid="${rid||''}">${r?'修正を保存':'返信を登録'}</button></div>`);
 }
-function confirmForm(id){
-  const p=by(db.posts,id),done=p.confirms||[];
+function confirmForm(id,tmp){
+  const p=by(db.posts,id),done=tmp||p.confirms||[];
   const list=db.staff.filter(x=>x.active||done.includes(x.id));
   open(`<b>確認した職員にチェック</b>
   ${list.length?`<div class="cgrid">${list.map(x=>`<label class="cb"><input type="checkbox" name="cStaff" value="${x.id}"${done.includes(x.id)?' checked':''}><span>${esc(x.name)}</span></label>`).join('')}</div>`:'<p class="note" style="margin-top:10px">管理画面で職員を登録してください。</p>'}
@@ -614,8 +614,16 @@ const actions={
   },
   confirm:d=>confirmForm(d.id),
   saveConfirm:d=>{
+    const ids=[...document.querySelectorAll('[name=cStaff]:checked')].map(e=>e.value);
+    if(!ids.length){actions.doSaveConfirm({id:d.id,ids:''});return}
+    const names=ids.map(i=>nameOf(db.staff,i)).join('、');
+    open(`<b>確認の登録</b><p style="margin:12px 0;font-size:17px;line-height:1.7"><b>${esc(names)}</b> で登録します。<br>よろしいですか?</p>
+    <div class="row"><button data-action="cfmBack" data-id="${d.id}" data-ids="${ids.join(',')}">戻る</button><button class="primary grow" data-action="doSaveConfirm" data-id="${d.id}" data-ids="${ids.join(',')}">登録する</button></div>`);
+  },
+  cfmBack:d=>confirmForm(d.id,d.ids.split(',').filter(Boolean)),
+  doSaveConfirm:d=>{
     const p=by(db.posts,d.id),old=p.confirms;
-    p.confirms=[...document.querySelectorAll('[name=cStaff]:checked')].map(e=>e.value);
+    p.confirms=(d.ids||'').split(',').filter(Boolean);
     if(!store.save(db)){p.confirms=old;alertBox('保存できませんでした');return}
     close();render();
   },
