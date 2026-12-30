@@ -173,7 +173,7 @@ button.mv{padding:8px 11px}button:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
-<header id="hd"><h1><span class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAYFBMVEX///////7//v7+///+/v79/v//9/D914/9xlb9xlX9xlT9xE/y+/3n9/v71M6p5PB61uhUyeE5wdw1wNs0v9szv9syv9v3pZn1k4P1koP1koL1koH1j3/1jXwxvdoqvNleXcNtAAAD6ElEQVR42u1YC4+zKhBVtGKtFR+g1gf+/3/5DaIt1hd0S25y09lk3U3sOXPOMDDUcf6XgSBcm/gvGksMgYiZxf2+P0lV13VVJUkQoFnL9/BdJ6m7tu26vmsly7dJ/KqvHw/Q0DTA0k9SvmYYAgHNHMBStyClUaT8dYW5CAQ0SoxahGFvUj4WEFTdgmCW0oCUmeUPVYES92v8l5T2TYp5r/jVHsEs5bGS4iCjEreP5iTeqmIkwU0OBayrInsF/a3EeyEXWA+GVYGeTaNDjVmIXunqicAd44ig6mtjgq6vR4+eyLschg694INxgQPAuA0Lsr1mT8wEKPAAGCQYhxAYC0HulgDfyCGAh5UajPm6ToDDG0Q0/hIU7maJO7PsK/ADCSw3CW9ROMf1dsXBlgZ9hx4S3p26GOHoBrjPCOHfFYNBiWETl9lPixNhSP+qRhjeVhrAoc7MnKm5YIOM3vAFxQ2/1wHplVhm/9rioL7hbYUvGJIFAThUazg0widI2UFdB2/hA8GyDFoOLb0/FLAh4azED5n92/4PiUXXHQKMDBx6rM05dGjtUXKIvwMvGHYJIoXAPW6CuhHw/hY8NJkOAToSAPDNdvb6BAdNILNHu0e7lkX7JQbvmyN4zSLvNQFk3x7Cjx8No71lelJi6b1/PPccNFqUKALqT7KfQmOrQKuTAOaR9jR73c1u7ZDMPtAbCrerIDYKpQnaN/hOz5x55D87cBZNIM0JjO4ACE585cgM4cjEahcrTQDZ99rmqMc5zBTX+dCHE3l5YD5L/Mre/OqLw3FkERHiZDEYzSUWQ7mEdz+4ucyDF8Y4WAxeUOKmVeA93/f048XwnB0nPiVEieXKAXhTc1QKd3v4HR2S8I7vXO5GoTJM4/t6pK772XvfuaeZUaR3nVtNNa17wM8GfhJlOf8hfg1pvNCw8+XKNCl4TjoU9DgKPnDxBHgmngM5J5hv7p4TZ0PBDoPyLM2BgeckpSVjxZBeThnmPcETDhUn+DlxCAcdqROnA2VUh+C14k4JRMLePedlDsUl8PK3CQDPu9wzzoHAAyXWCEDBxQpBMWSxAxYVnDhiyX1fQZmTOBWrKCMkt6CAMZ5nZTk+Cy49+zIBLYdpwTJqhYDRgspyUGaHgHEuH6UdAujlTJhTZHlphQB6GZYp/Mh3LSgYsjvhw0hD7RSZE49kaZyOr1ohgGaOxc5uaZkCKAFEUjJby1ScCfc0L631ATDQfODUmgJAZSWlzCIBY1Q5IKwQsB/Bj+BH8CP4EfyHBLExQWFCAC+SgRZGweCi4Bt8LQAemUUJ92SjuBPDiD/9asPWR7yLYXyQ0i+W8Q9DgWVNW2C6AwAAAABJRU5ErkJggg==" alt=""></span>申し送りノート</h1><select id="me" aria-label="操作中の職員" hidden></select><button id="adm" class="hbtn" data-action="toggleAdmin"></button></header>
+<header id="hd"><h1><span class="logo" data-action="goTop" role="button" aria-label="トップ画面へ" style="cursor:pointer"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAYFBMVEX///////7//v7+///+/v79/v//9/D914/9xlb9xlX9xlT9xE/y+/3n9/v71M6p5PB61uhUyeE5wdw1wNs0v9szv9syv9v3pZn1k4P1koP1koL1koH1j3/1jXwxvdoqvNleXcNtAAAD6ElEQVR42u1YC4+zKhBVtGKtFR+g1gf+/3/5DaIt1hd0S25y09lk3U3sOXPOMDDUcf6XgSBcm/gvGksMgYiZxf2+P0lV13VVJUkQoFnL9/BdJ6m7tu26vmsly7dJ/KqvHw/Q0DTA0k9SvmYYAgHNHMBStyClUaT8dYW5CAQ0SoxahGFvUj4WEFTdgmCW0oCUmeUPVYES92v8l5T2TYp5r/jVHsEs5bGS4iCjEreP5iTeqmIkwU0OBayrInsF/a3EeyEXWA+GVYGeTaNDjVmIXunqicAd44ig6mtjgq6vR4+eyLschg694INxgQPAuA0Lsr1mT8wEKPAAGCQYhxAYC0HulgDfyCGAh5UajPm6ToDDG0Q0/hIU7maJO7PsK/ADCSw3CW9ROMf1dsXBlgZ9hx4S3p26GOHoBrjPCOHfFYNBiWETl9lPixNhSP+qRhjeVhrAoc7MnKm5YIOM3vAFxQ2/1wHplVhm/9rioL7hbYUvGJIFAThUazg0widI2UFdB2/hA8GyDFoOLb0/FLAh4azED5n92/4PiUXXHQKMDBx6rM05dGjtUXKIvwMvGHYJIoXAPW6CuhHw/hY8NJkOAToSAPDNdvb6BAdNILNHu0e7lkX7JQbvmyN4zSLvNQFk3x7Cjx8No71lelJi6b1/PPccNFqUKALqT7KfQmOrQKuTAOaR9jR73c1u7ZDMPtAbCrerIDYKpQnaN/hOz5x55D87cBZNIM0JjO4ACE585cgM4cjEahcrTQDZ99rmqMc5zBTX+dCHE3l5YD5L/Mre/OqLw3FkERHiZDEYzSUWQ7mEdz+4ucyDF8Y4WAxeUOKmVeA93/f048XwnB0nPiVEieXKAXhTc1QKd3v4HR2S8I7vXO5GoTJM4/t6pK772XvfuaeZUaR3nVtNNa17wM8GfhJlOf8hfg1pvNCw8+XKNCl4TjoU9DgKPnDxBHgmngM5J5hv7p4TZ0PBDoPyLM2BgeckpSVjxZBeThnmPcETDhUn+DlxCAcdqROnA2VUh+C14k4JRMLePedlDsUl8PK3CQDPu9wzzoHAAyXWCEDBxQpBMWSxAxYVnDhiyX1fQZmTOBWrKCMkt6CAMZ5nZTk+Cy49+zIBLYdpwTJqhYDRgspyUGaHgHEuH6UdAujlTJhTZHlphQB6GZYp/Mh3LSgYsjvhw0hD7RSZE49kaZyOr1ohgGaOxc5uaZkCKAFEUjJby1ScCfc0L631ATDQfODUmgJAZSWlzCIBY1Q5IKwQsB/Bj+BH8CP4EfyHBLExQWFCAC+SgRZGweCi4Bt8LQAemUUJ92SjuBPDiD/9asPWR7yLYXyQ0i+W8Q9DgWVNW2C6AwAAAABJRU5ErkJggg==" alt=""></span>申し送りノート</h1><select id="me" aria-label="操作中の職員" hidden></select><button id="adm" class="hbtn" data-action="toggleAdmin"></button></header>
 <main id="main"></main>
 <div id="gate"><div class="gbox"><p>読み込み中…</p></div></div>
 <div id="offbar" hidden>オフラインです。接続が戻ると自動で保存・同期されます</div>
@@ -494,6 +494,7 @@ function compress(file){
   });
 }
 
+const staffOpts=(home,sel,keep)=>opt('','選択してください',sel)+db.staff.filter(x=>x.id===keep||(x.active&&(!home||(x.homeIds||[]).includes(home)))).map(x=>opt(x.id,x.name,sel)).join('');
 const residentOptions=(h,sel)=>opt('','ホーム全体',sel||'')+db.residents.filter(r=>r.active&&r.homeId===h).map(r=>opt(r.id,r.name,sel||'')).join('');
 const pickedLabels=()=>[...document.querySelectorAll('[name=fLab]:checked')].map(e=>e.value);
 function newPost(home,res,post){
@@ -503,7 +504,7 @@ function newPost(home,res,post){
   <label for="fDate">日付</label><input id="fDate" type="date" value="${post?post.date:today()}">
   <label for="fHome">書く場所</label><select id="fHome">${homeOpts}</select>
   <label for="fRes">利用者</label><select id="fRes"${home?'':' disabled'}>${residentOptions(home,res)}</select>
-  <label for="fStaff">記入者</label><select id="fStaff">${opt('','選択してください',post?post.authorId:lastStaff())}${db.staff.filter(x=>x.active||(post&&post.authorId===x.id)).map(x=>opt(x.id,x.name,post?post.authorId:lastStaff())).join('')}</select>
+  <label for="fStaff">記入者</label><select id="fStaff">${staffOpts(home,post?post.authorId:lastStaff(),post&&post.authorId)}</select>
   <label for="fText">内容</label><textarea id="fText" rows="5">${post?esc(post.text):''}</textarea>
   <label for="fPhoto">写真(最大3枚・自動で軽量化)</label><input id="fPhoto" type="file" accept="image/*" multiple>
   <div id="preview" class="thumbs"></div><div id="msg" class="note"></div>
@@ -511,7 +512,7 @@ function newPost(home,res,post){
   <div class="row"><button data-action="close">キャンセル</button><button class="primary grow" data-action="savePost">${post?'修正を保存':'登録する'}</button></div>`);
   if(draft.length)preview();
   const tint=()=>{const sel=$('#fHome'),b=document.querySelector('[data-action=savePost]');if(!sel||!b)return;const h=by(db.homes,sel.value);const c=h?colorOf(h):COMPANY.color;b.style.background=c;b.style.borderColor=c};
-  const fh=$('#fHome');if(fh){fh.addEventListener('change',tint);tint()}
+  const fh=$('#fHome');if(fh){fh.addEventListener('change',()=>{tint();const fs=$('#fStaff');if(fs){const cur=fs.value;fs.innerHTML=staffOpts(fh.value,cur,post&&post.authorId);if(fs.value!==cur)fs.value=''}});tint()}
 }
 function preview(){
   $('#preview').innerHTML=draft.map((s,i)=>`<img src="${s}" alt="選択中の写真" data-action="dropPhoto" data-i="${i}">`).join('');
@@ -522,7 +523,7 @@ function replyForm(id,rid){
   const p=by(db.posts,id),r=rid?(p.replies||[]).find(x=>x.id===rid):null,sel=r?r.staffId:lastStaff();
   open(`<b>${r?'返信を修正':'返信を書く'}</b><div class="note" style="margin-top:6px;border-left:3px solid var(--line);padding-left:8px">${esc(p.text.length>60?p.text.slice(0,60)+'…':p.text)}</div>
   <label for="rText">返信内容</label><textarea id="rText" rows="4">${r?esc(r.text):''}</textarea>
-  <label for="rStaff">記入者</label><select id="rStaff">${opt('','選択してください',sel)}${db.staff.filter(x=>x.active||(r&&r.staffId===x.id)).map(x=>opt(x.id,x.name,sel)).join('')}</select>
+  <label for="rStaff">記入者</label><select id="rStaff">${staffOpts(p.homeId,sel,r&&r.staffId)}</select>
   <div id="msg" class="note"></div>
   <div class="row"><button data-action="close">キャンセル</button><button class="primary grow" data-action="saveReply" data-id="${id}" data-rid="${rid||''}">${r?'修正を保存':'返信を登録'}</button></div>`);
 }
@@ -568,6 +569,11 @@ function editForm(kind,id){
 }
 
 const actions={
+  goTop:()=>{
+    close();
+    if(ui.tab==='admin'){ui.tab='list';ui.book=null;ui.sec=null;ui.flow=false;ui.nAuth=false;render();window.scrollTo(0,0);return}
+    if(ui.book)actions.back();else window.scrollTo({top:0,behavior:'smooth'});
+  },
   toggleAdmin:()=>{ui.tab=ui.tab==='admin'?'list':'admin';render();window.scrollTo(0,0)},
   today:()=>{ui.from=ui.to=today();render()},
   clear:()=>{Object.assign(ui,{q:'',from:'',to:'',fLabels:[]});render()},
