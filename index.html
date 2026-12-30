@@ -528,7 +528,7 @@ function replyForm(id,rid){
 }
 function confirmForm(id,tmp){
   const p=by(db.posts,id),done=tmp||p.confirms||[];
-  const list=db.staff.filter(x=>x.active||done.includes(x.id));
+  const list=db.staff.filter(x=>done.includes(x.id)||(x.active&&(!p.homeId||(x.homeIds||[]).includes(p.homeId))));
   open(`<b>確認した職員にチェック</b>
   ${list.length?`<div class="cgrid">${list.map(x=>`<label class="cb"><input type="checkbox" name="cStaff" value="${x.id}"${done.includes(x.id)?' checked':''}><span>${esc(x.name)}</span></label>`).join('')}</div>`:'<p class="note" style="margin-top:10px">管理画面で職員を登録してください。</p>'}
   <div class="row"><button data-action="close">キャンセル</button><button class="primary grow" data-action="saveConfirm" data-id="${id}">登録</button></div>`);
