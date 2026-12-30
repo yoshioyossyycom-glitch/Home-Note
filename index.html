@@ -613,8 +613,9 @@ const actions={
   confirm:d=>confirmForm(d.id),
   saveConfirm:d=>{
     const ids=[...document.querySelectorAll('[name=cStaff]:checked')].map(e=>e.value);
-    if(!ids.length){actions.doSaveConfirm({id:d.id,ids:''});return}
-    const names=ids.map(i=>nameOf(db.staff,i)).join('、');
+    const had=by(db.posts,d.id).confirms||[],added=ids.filter(i=>!had.includes(i));
+    if(!added.length){actions.doSaveConfirm({id:d.id,ids:ids.join(',')});return}
+    const names=added.map(i=>nameOf(db.staff,i)).join('、');
     open(`<b>確認の登録</b><p style="margin:12px 0;font-size:17px;line-height:1.7"><b>${esc(names)}</b> で登録します。<br>よろしいですか?</p>
     <div class="row"><button data-action="cfmBack" data-id="${d.id}" data-ids="${ids.join(',')}">戻る</button><button class="primary grow" data-action="doSaveConfirm" data-id="${d.id}" data-ids="${ids.join(',')}">登録する</button></div>`);
   },
